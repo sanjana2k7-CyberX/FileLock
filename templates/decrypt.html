@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Decrypt File{% endblock %}
+
+{% block content %}
+<div class="center-wrap">
+  <div class="page-head">
+    <h1>Decrypt a File</h1>
+  </div>
+
+  <section class="panel form-panel">
+    <form method="POST" action="{{ url_for('decrypt') }}" enctype="multipart/form-data" id="decrypt-form" novalidate>
+      <div class="field">
+        <label for="file">Select encrypted file (.enc)</label>
+        <input type="file" id="file" name="file" accept=".enc" required>
+        <div class="field-hint" id="file-info">Only <code>.enc</code> files encrypted with FileLock can be decrypted (max {{ max_size_mb }} MB).</div>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-row">
+          <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Enter the password used to encrypt" required>
+          <button type="button" class="btn-inline toggle-pw" data-target="password">Show</button>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Decrypt File</button>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Back to Dashboard</a>
+      </div>
+    </form>
+
+    {% if result %}
+      <div class="result-box">
+        <h3>Original file restored</h3>
+        <dl class="detail-list">
+          <dt>Encrypted file</dt>
+          <dd class="mono">{{ result.encrypted_filename }}</dd>
+          <dt>Restored file</dt>
+          <dd class="mono">{{ result.output_filename }} ({{ result.output_size | format_size }})</dd>
+          <dt>Integrity check</dt>
+          <dd>Verified</dd>
+        </dl>
+        <a href="{{ url_for('download', op_id=result.id) }}" class="btn btn-success">Download {{ result.output_filename }}</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

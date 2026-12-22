@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Activity History</h1>
+  {% if operations %}
+    <form method="POST" action="{{ url_for('clear_history_route') }}" id="clear-history-form">
+      <button type="submit" class="btn btn-secondary">Clear Log</button>
+    </form>
+  {% endif %}
+</div>
+
+<div class="filter-bar" role="group" aria-label="Filter operations">
+  {% for label in ['All', 'Encrypt', 'Decrypt', 'Failed'] %}
+    <a href="{{ url_for('history', filter=label) }}" class="filter-tab {% if selected_filter == label %}active{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<section class="panel">
+  {% if operations %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>File</th>
+            <th>Operation</th>
+            <th>Size</th>
+            <th>Status</th>
+            <th>Details</th>
+            <th>Time</th>
+            <th>Output</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for op in operations %}
+            <tr>
+              <td class="muted mono">{{ op.id }}</td>
+              <td class="mono">{{ op.original_filename }}</td>
+              <td><span class="badge badge-{{ op.operation_type | lower }}">{{ op.operation_type }}</span></td>
+              <td class="mono">{{ op.file_size | format_size }}</td>
+              <td><span class="badge badge-{{ op.operation_status | lower }}">{{ op.operation_status }}</span></td>
+              <td class="muted">{{ op.notes or "-" }}</td>
+              <td class="muted mono nowrap">{{ op.created_at }}</td>
+              <td class="nowrap">
+                {% if op.can_download %}
+                  <a href="{{ url_for('download', op_id=op.id) }}" class="text-link">Download</a>
+                {% else %}
+                  <span class="muted">&mdash;</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>No records found{% if selected_filter != 'All' %} for "{{ selected_filter }}"{% endif %}.</p>
+      <p class="muted">Encrypt or decrypt a file to see it logged here.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

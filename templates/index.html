@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <div class="actions">
+    <a href="{{ url_for('encrypt') }}" class="btn btn-primary">Encrypt File</a>
+    <a href="{{ url_for('decrypt') }}" class="btn btn-secondary">Decrypt File</a>
+  </div>
+</div>
+
+<section class="stats-grid" aria-label="Summary statistics">
+  <div class="stat-card">
+    <div class="stat-label">Encrypted</div>
+    <div class="stat-value">{{ stats.encrypted_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Decrypted</div>
+    <div class="stat-value">{{ stats.decrypted_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Failed</div>
+    <div class="stat-value">{{ stats.failed_count }}</div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Recent activity</h2>
+    <a href="{{ url_for('history') }}" class="text-link">View all &rarr;</a>
+  </div>
+
+  {% if recent_ops %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Operation</th>
+            <th>Size</th>
+            <th>Status</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for op in recent_ops %}
+            <tr>
+              <td class="mono">{{ op.original_filename }}</td>
+              <td><span class="badge badge-{{ op.operation_type | lower }}">{{ op.operation_type }}</span></td>
+              <td class="mono">{{ op.file_size | format_size }}</td>
+              <td><span class="badge badge-{{ op.operation_status | lower }}">{{ op.operation_status }}</span></td>
+              <td class="muted mono">{{ op.created_at }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p class="muted">No recent activity.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

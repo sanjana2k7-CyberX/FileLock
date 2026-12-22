@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Encrypt File{% endblock %}
+
+{% block content %}
+<div class="center-wrap">
+  <div class="page-head">
+    <h1>Encrypt a File</h1>
+  </div>
+
+  <section class="panel form-panel">
+    <form method="POST" action="{{ url_for('encrypt') }}" enctype="multipart/form-data" id="encrypt-form" novalidate>
+      <div class="field">
+        <label for="file">Select file</label>
+        <input type="file" id="file" name="file" required>
+        <div class="field-hint" id="file-info">Allowed types: {{ allowed_list }} (max {{ max_size_mb }} MB)</div>
+      </div>
+
+      <div class="field">
+        <label for="password">Encryption password</label>
+        <div class="password-row">
+          <input type="password" id="password" name="password" autocomplete="new-password" placeholder="Enter a strong password" required minlength="4">
+          <button type="button" class="btn-inline toggle-pw" data-target="password">Show</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="confirm_password">Confirm password <span class="muted">(optional)</span></label>
+        <div class="password-row">
+          <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" placeholder="Re-enter password to double-check">
+          <button type="button" class="btn-inline toggle-pw" data-target="confirm_password">Show</button>
+        </div>
+        <div class="field-error" id="pw-mismatch" hidden>Passwords do not match.</div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Encrypt File</button>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Back to Dashboard</a>
+      </div>
+    </form>
+
+    {% if result %}
+      <div class="result-box">
+        <h3>Encrypted file ready</h3>
+        <dl class="detail-list">
+          <dt>Original file</dt>
+          <dd class="mono">{{ result.original_filename }} ({{ result.original_size | format_size }})</dd>
+          <dt>Output file</dt>
+          <dd class="mono">{{ result.output_filename }} ({{ result.output_size | format_size }})</dd>
+        </dl>
+        <a href="{{ url_for('download', op_id=result.id) }}" class="btn btn-success">Download {{ result.output_filename }}</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
