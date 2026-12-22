@@ -1,37 +1,66 @@
-# FileLock
+# FileLock — File Encryption and Decryption Tool
 
-A simple local web app for encrypting and decrypting files using **AES-256-GCM**. Built with Python, Flask, and SQLite.
+A local web application built with Python, Flask, and SQLite to protect confidential files using **AES-256-GCM** authenticated encryption and **PBKDF2-HMAC-SHA256** key derivation.
 
-This project demonstrates symmetric encryption, password-based key derivation, and basic secure file handling. You pick a file, set a password, and get back an encrypted `.enc` file that can only be restored with the same password.
+## Problem Statement
 
-## What it does
+Storing or sharing sensitive documents (personal records, financial statements, academic certificates, or business files) without encryption exposes them to unauthorized access if a device is lost, stolen, or accessed by unintended recipients. FileLock addresses this by converting readable files into authenticated ciphertext that can only be restored with the original password.
 
-- Encrypts common file types (`.txt`, `.pdf`, images, Office docs, `.csv`, `.json`, `.zip`, audio/video, etc.) into `.enc` files.
-- Decrypts `.enc` files back to the original bytes after checking the authentication tag.
-- Generates a fresh 16-byte random salt and 12-byte nonce on every encryption using **PBKDF2-HMAC-SHA256** (200,000 iterations).
-- Refuses to write a partial file if the password is wrong or the `.enc` file was modified.
-- Logs basic operation history in SQLite (filename, type, size, status, timestamp).
+## Features
+
+- Encrypt common file types (`.txt`, `.pdf`, images, Office docs, `.csv`, `.json`, `.zip`, etc.) into `.enc` files.
+- Decrypt `.enc` files back to their exact original contents using the matching password.
+- Uses **AES-256-GCM** with a fresh 16-byte random salt and 12-byte random nonce per encryption (200,000 PBKDF2-HMAC-SHA256 iterations).
+- Verifies ciphertext and header integrity before writing any decrypted output (no partial files on failure).
+- Dashboard with operation counts, recent activity, and a filterable history log backed by SQLite.
 
 ## Tech Stack
 
-Python, Flask, `cryptography`, SQLite, HTML/CSS/JS, `pytest`
+| Component | Technology |
+|---|---|
+| Programming Language | Python 3 |
+| Backend | Flask |
+| Encryption Algorithm | AES-256-GCM |
+| Key Derivation | PBKDF2-HMAC-SHA256 |
+| Cryptography Library | `cryptography` |
+| Database | SQLite (`sqlite3`) |
+| Frontend | HTML (Jinja2), CSS, vanilla JavaScript |
+| Testing | `pytest` |
 
-## Setup
+## Project Layout
+
+| Path | Description |
+|---|---|
+| `app.py` | Main Flask application and HTTP routes |
+| `config.py` | Application configuration, upload limits, and allowed extensions |
+| `requirements.txt` | Python dependencies |
+| `encryption/__init__.py` | File format constants and PBKDF2-HMAC-SHA256 key derivation |
+| `encryption/encrypt.py` | AES-256-GCM file encryption logic |
+| `encryption/decrypt.py` | AES-256-GCM file decryption and authentication verification |
+| `database/__init__.py` | Database package exports |
+| `database/models.py` | SQLite schema (`users`, `file_operations`, `application_settings`) and helpers |
+| `templates/` | Jinja2 templates (`base.html`, `index.html`, `encrypt.html`, `decrypt.html`, `history.html`) |
+| `static/css/style.css` | Application stylesheet |
+| `static/js/script.js` | Password toggle, file info display, and form checks |
+| `uploads/` | Temporary per-request upload staging (auto-cleaned) |
+| `encrypted_files/` | Generated `.enc` encrypted files |
+| `decrypted_files/` | Restored decrypted files |
+| `instance/database.db` | SQLite database (auto-created on startup) |
+| `tests/test_encryption.py` | Unit and web tests for encryption and multi-format roundtrips |
+| `tests/test_decryption.py` | Unit and web tests for decryption, tampering, and history |
+| `screenshots/` | Application screenshots used in this README |
+| `README.md` | Project documentation |
+
+## Installation & Setup
 
 ```bash
 python -m venv venv
-venv\Scripts\activate      # macOS/Linux: source venv/bin/activate
-pip install -r requirements.txt
+venv\Scripts\activate        # On Linux/macOS: source venv/bin/activate
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open `http://127.0.0.1:5000`.
-
-## Running Tests
-
-```bash
-pytest -v
-```
+Open `http://127.0.0.1:5000` in your browser.
 
 ## Screenshots
 
@@ -47,17 +76,34 @@ pytest -v
 ### Activity History
 ![History Page](screenshots/history.png)
 
-## Project Layout
+## How to Use
 
-- `app.py` — Flask routes and upload handling
-- `config.py` — paths, allowed extensions, size limit (25 MB)
-- `encryption/` — `encrypt.py` and `decrypt.py` (AES-256-GCM + PBKDF2)
-- `database/` — SQLite tables (`users`, `file_operations`, `application_settings`)
-- `templates/` & `static/` — UI pages, CSS, and small JS helpers
-- `tests/` — encryption, decryption, validation, and roundtrip tests
+1. **Dashboard (`/`)**: View total encrypted/decrypted counts, failed attempts, and recent activity.
+2. **Encrypt (`/encrypt`)**: Select a supported file, enter a password (and optional confirmation), and click **Encrypt File** to generate and download a `.enc` file.
+3. **Decrypt (`/decrypt`)**: Select a `.enc` file, enter the original password, and click **Decrypt File** to verify and download the restored file.
+4. **History (`/history`)**: Review past operations, filter by `All`, `Encrypt`, `Decrypt`, or `Failed`, download available outputs, or clear the log.
 
-## Security Notes
+## Running Tests
 
-- Passwords, derived keys, and file contents are never saved to SQLite.
-- Each `.enc` file stores `[FENC1][16-byte salt][12-byte nonce][ciphertext + GCM tag]`, with the header authenticated as associated data.
-- Uploaded files are staged temporarily in `uploads/` and deleted right after processing.
+```bash
+python -m pytest -v
+```
+
+## Security Considerations
+
+- Passwords, raw encryption keys, and plaintext file contents are never stored in SQLite.
+- Uploaded files are staged in a temporary directory inside `uploads/` and deleted immediately after each operation.
+- Download routes validate that requested files stay inside their intended output folder (`encrypted_files/` or `decrypted_files/`).
+- File uploads are capped at 25 MB (`MAX_CONTENT_LENGTH`).
+
+## Future Scope
+
+- Chunked authenticated encryption for very large files (> 25 MB)
+- Multi-user login and per-user history using the `users` table
+- Built-in strong password generator
+- Asymmetric (RSA) key exchange for secure file sharing
+- Cloud storage integration for encrypted backups
+- QR-based key sharing and mobile companion app
+
+## Author
+Sanjana S
